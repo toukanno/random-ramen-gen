@@ -1,1 +1,111 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ランダムなラーメンレシピを生成するアプリ</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🎲 ラーメンジェネ ランダムなラーメンレシピを生成するアプリ</h1><p class="sub">random-ramen-gen</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ランダムラーメン生成器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Hiragino Kaku Gothic ProN',sans-serif;background:#1a1008;color:#f5e6d0;min-height:100vh;padding:1.5rem}
+.container{max-width:550px;margin:0 auto;text-align:center}
+h1{font-size:1.8rem;margin-bottom:.2rem;color:#ffb347}
+.sub{color:#a08060;font-size:.85rem;margin-bottom:1.5rem}
+.bowl{background:linear-gradient(180deg,#2a1a0a 0%,#1a1008 100%);border:3px solid #4a3020;border-radius:50%;width:320px;height:200px;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5),inset 0 -20px 40px rgba(255,150,50,.1)}
+.bowl-inner{font-size:3.5rem;line-height:1.2;transition:all .5s;z-index:1}
+.steam{position:absolute;top:-10px;font-size:1.5rem;animation:steam 2s infinite;opacity:.6}
+@keyframes steam{0%{transform:translateY(0);opacity:.6}100%{transform:translateY(-30px);opacity:0}}
+.steam:nth-child(2){left:30%;animation-delay:.3s}
+.steam:nth-child(3){left:60%;animation-delay:.7s}
+.btn-generate{padding:1rem 2.5rem;border:none;border-radius:14px;cursor:pointer;font-size:1.1rem;font-weight:800;font-family:inherit;background:linear-gradient(135deg,#ff8c00,#ff4500);color:#fff;transition:all .3s;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.btn-generate:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(255,100,0,.4)}
+.btn-generate:active{transform:scale(.95)}
+.btn-generate.spin .btn-text{animation:roll .6s ease}
+@keyframes roll{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.result{text-align:left}
+.result-card{background:#2a1a0a;border:1px solid #3a2a18;border-radius:14px;padding:1rem 1.2rem;margin-bottom:.6rem;display:flex;align-items:center;gap:1rem;animation:slideIn .4s ease}
+.result-card:nth-child(2){animation-delay:.1s}
+.result-card:nth-child(3){animation-delay:.2s}
+.result-card:nth-child(4){animation-delay:.3s}
+.result-card:nth-child(5){animation-delay:.4s}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.rc-icon{font-size:2rem;min-width:40px;text-align:center}
+.rc-label{font-size:.75rem;color:#a08060}
+.rc-value{font-size:1.05rem;font-weight:700;color:#ffb347}
+.rc-desc{font-size:.8rem;color:#887060;margin-top:.1rem}
+.spice-bar{display:flex;gap:3px;margin-top:.2rem}
+.spice-dot{width:18px;height:18px;border-radius:50%;background:#3a2a18;transition:background .3s}
+.spice-dot.active{background:#ff4500}
+.history{margin-top:1.5rem;text-align:left}
+.history h3{font-size:.85rem;color:#a08060;margin-bottom:.5rem}
+.history-item{font-size:.8rem;color:#887060;padding:.3rem 0;border-bottom:1px solid #2a1a0a}
+@media(max-width:400px){.bowl{width:260px;height:160px}.bowl-inner{font-size:2.5rem}h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ランダムラーメン生成器</h1>
+  <p class="sub">運命のラーメンを引き当てよう</p>
+  <div class="bowl" id="bowl">
+    <span class="steam" style="left:20%">~</span>
+    <span class="steam" style="left:50%">~</span>
+    <span class="steam" style="left:75%">~</span>
+    <div class="bowl-inner" id="bowlEmoji">🍜</div>
+  </div>
+  <button class="btn-generate" onclick="generate()" id="genBtn"><span class="btn-text">ラーメンを生成！</span></button>
+  <div class="result" id="result"></div>
+  <div class="history" id="history" style="display:none"><h3>生成履歴</h3><div id="histList"></div></div>
+</div>
+<script>
+const soups=[
+  {name:'豚骨',desc:'濃厚クリーミーな白濁スープ',emoji:'🐷'},
+  {name:'醤油',desc:'東京の定番、透き通った茶色いスープ',emoji:'🫙'},
+  {name:'味噌',desc:'北海道発、コクのある味わい',emoji:'🫘'},
+  {name:'塩',desc:'あっさり繊細な黄金スープ',emoji:'🧂'},
+  {name:'鶏白湯',desc:'鶏ガラを長時間煮込んだ白いスープ',emoji:'🐔'},
+  {name:'煮干し',desc:'魚介の旨味が凝縮されたスープ',emoji:'🐟'},
+  {name:'坦々',desc:'胡麻と辣油の辛旨スープ',emoji:'🌶️'},
+  {name:'トマト',desc:'イタリアンと和の融合',emoji:'🍅'},
+];
+const noodles=[
+  {name:'細麺ストレート',desc:'博多風、硬めの食感'},
+  {name:'中太縮れ麺',desc:'スープがよく絡む王道'},
+  {name:'極太麺',desc:'もちもちの食べ応え'},
+  {name:'平打ち麺',desc:'つるっとした喉越し'},
+  {name:'全粒粉麺',desc:'小麦の風味が豊か'},
+];
+const toppings=[
+  '味玉','チャーシュー','メンマ','海苔','ネギ','もやし','コーン','バター',
+  'ほうれん草','紅生姜','白髪ネギ','角煮','ワンタン','キクラゲ','辛味噌',
+  'ニンニクチップ','背脂','フライドオニオン','三つ葉','柚子皮'
+];
+const spiceNames=['なし','ちょい辛','中辛','大辛','激辛'];
+let hist=[];
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function pickN(arr,n){const s=[...arr];const r=[];for(let i=0;i<n&&s.length;i++){const idx=Math.floor(Math.random()*s.length);r.push(s.splice(idx,1)[0])}return r}
+function generate(){
+  const btn=document.getElementById('genBtn');
+  btn.classList.add('spin');setTimeout(()=>btn.classList.remove('spin'),600);
+  const soup=pick(soups);
+  const noodle=pick(noodles);
+  const tops=pickN(toppings,3+Math.floor(Math.random()*3));
+  const spice=Math.floor(Math.random()*5);
+  const bowlEmojis=['🍜','🍲','🥣'];
+  document.getElementById('bowlEmoji').textContent=pick(bowlEmojis);
+  let html=`
+    <div class="result-card"><div class="rc-icon">${soup.emoji}</div><div><div class="rc-label">スープ</div><div class="rc-value">${soup.name}</div><div class="rc-desc">${soup.desc}</div></div></div>
+    <div class="result-card"><div class="rc-icon">🍝</div><div><div class="rc-label">麺</div><div class="rc-value">${noodle.name}</div><div class="rc-desc">${noodle.desc}</div></div></div>
+    <div class="result-card"><div class="rc-icon">🥚</div><div><div class="rc-label">トッピング</div><div class="rc-value">${tops.join('、')}</div></div></div>
+    <div class="result-card"><div class="rc-icon">🔥</div><div><div class="rc-label">辛さ: ${spiceNames[spice]}</div><div class="spice-bar">${Array(5).fill(0).map((_,i)=>`<div class="spice-dot${i<=spice-1?' active':''}"></div>`).join('')}</div></div></div>
+  `;
+  document.getElementById('result').innerHTML=html;
+  hist.unshift(`${soup.name}×${noodle.name} (${tops.slice(0,2).join('・')})`);
+  if(hist.length>5)hist.pop();
+  if(hist.length>0){
+    document.getElementById('history').style.display='block';
+    document.getElementById('histList').innerHTML=hist.map(h=>`<div class="history-item">${h}</div>`).join('');
+  }
+}
+generate();
+</script>
+</body>
+</html>

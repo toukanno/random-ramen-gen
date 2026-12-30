@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結するランダムラーメン生成器アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/random-ramen-gen/
+
+## ライセンス
+
+[MIT License](LICENSE)
